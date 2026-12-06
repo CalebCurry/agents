@@ -49,18 +49,22 @@ def main() -> None:
 
         messages.append({"role": "user", "content": user_input})
 
-        response = client.chat.completions.create(
-            tools=tools,
-            model=MODEL,
-            messages=messages,
-        )
+        while True:
+            response = client.chat.completions.create(
+                tools=tools,
+                model=MODEL,
+                messages=messages,
+            )
 
-        message = response.choices[0].message
+            message = response.choices[0].message
 
-        messages.append(message)  # type: ignore
+            messages.append(message)  # type: ignore
 
-        # check if tool call
-        if message.tool_calls:
+            # check if tool call
+            if not message.tool_calls:
+                print(message.content)
+                break
+
             for tool_call in message.tool_calls:
                 if tool_call.type != "function":
                     continue
@@ -79,16 +83,9 @@ def main() -> None:
 
                 # add tool result to the list
                 messages.append(
-                    {"role": "tool", "tool_call_id": tool_call.id, "content": result}
+                    {
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": result,
+                    }
                 )
-
-            response = client.chat.completions.create(
-                tools=tools,
-                model=MODEL,
-                messages=messages,
-            )
-
-            message = response.choices[0].message
-            messages.append(message)  # type: ignore
-
-        print(message.content)
