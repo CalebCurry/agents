@@ -67,6 +67,7 @@ def main() -> None:
                 tools=tools,
                 model=MODEL,
                 messages=messages,
+                stream_options={"include_usage": True},
             ) as stream:
                 for event in stream:
                     if event.type == "content.delta":
@@ -79,12 +80,12 @@ def main() -> None:
 
             messages.append(message)  # type: ignore
 
+            print()
+            print(stream.get_final_completion().usage)
+
             # check if tool call
             if not message.tool_calls:
-                print()
                 break
-
-            print()
 
             for tool_call in message.tool_calls:
                 if tool_call.type != "function":
