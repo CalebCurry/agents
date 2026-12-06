@@ -1,7 +1,12 @@
+import json
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, pydantic_function_tool
+from openai.types.chat import ChatCompletionMessageParam, ChatCompletionToolParam
+from pydantic import BaseModel
+
+from agent import shopping
 
 load_dotenv()
 
@@ -13,11 +18,77 @@ API_KEY = os.environ["API_KEY"]
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 
+class AddItem(BaseModel):
+    """Adds an item to the the shopping list"""
+
+    item: str
+
+
+class GetItems(BaseModel):
+    """Get items from the shopping list"""
+
+
+tools: list[ChatCompletionToolParam] = [
+    pydantic_function_tool(AddItem, name="add_item"),
+    pydantic_function_tool(GetItems, name="get_items"),
+]
+
+
 def main() -> None:
+    messages: list[ChatCompletionMessageParam] = [
+        {
+            "role": "system",
+            "content": "You are an assistant helping me with my shopping list",
+        }
+    ]
 
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role": "user", "content": "Why cant you add it?"}],
-    )
+    while True:
+        user_input = input("You: ")
+        if user_input == "exit":
+            break
 
-    print(response.choices[0].message.content)
+        messages.append({"role": "user", "content": user_input})
+
+        response = client.chat.completions.create(
+            tools=tools,
+            model=MODEL,
+            messages=messages,
+        )
+
+        message = response.choices[0].message
+
+        messages.append(message)  # type: ignore
+
+        # check if tool call
+        if message.tool_calls:
+            for tool_call in message.tool_calls:
+                if tool_call.type != "function":
+                    continue
+                name = tool_call.function.name
+                args = json.loads(tool_call.function.arguments)
+
+                if name == "add_item":
+                    result = shopping.add_item(args["item"])
+                elif name == "get_items":
+                    result = shopping.get_items()
+                else:
+                    result = f"unknown tool {name}"
+
+                # our debugging
+                print("name", name, "result:", result)
+
+                # add tool result to the list
+                messages.append(
+                    {"role": "tool", "tool_call_id": tool_call.id, "content": result}
+                )
+
+            response = client.chat.completions.create(
+                tools=tools,
+                model=MODEL,
+                messages=messages,
+            )
+
+            message = response.choices[0].message
+            messages.append(message)  # type: ignore
+
+        print(message.content)
