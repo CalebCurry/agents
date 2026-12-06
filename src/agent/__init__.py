@@ -1,25 +1,23 @@
 import os
 
-import httpx
 from dotenv import load_dotenv
+from openai import OpenAI
 
 load_dotenv()
 
+# retrieve the env vars
+BASE_URL = os.environ["BASE_URL"]
+MODEL = os.environ["MODEL"]
+API_KEY = os.environ["API_KEY"]
+
+client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
+
 
 def main() -> None:
-    # retrieve the env vars
-    BASE_URL = os.environ.get("BASE_URL")
-    MODEL = os.environ.get("MODEL")
-    API_KEY = os.environ.get("API_KEY")
 
-    response = httpx.post(
-        f"{BASE_URL}/chat/completions",
-        headers={"Authorization": f"Bearer {API_KEY}"},
-        json={
-            "model": MODEL,
-            "messages": [{"role": "user", "content": "Why cant you add it?"}],
-        },
-        timeout=60,
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": "Why cant you add it?"}],
     )
 
-    print(response.json()["choices"][0]["message"]["content"])
+    print(response.choices[0].message.content)
