@@ -18,10 +18,10 @@ API_KEY = os.environ["API_KEY"]
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 
-class AddItem(BaseModel):
-    """Adds an item to the the shopping list"""
+class AddItems(BaseModel):
+    """Adds items to the shopping list"""
 
-    item: str
+    items: list[str]
 
 
 class GetItems(BaseModel):
@@ -29,8 +29,8 @@ class GetItems(BaseModel):
 
 
 tools: list[ChatCompletionToolParam] = [
-    pydantic_function_tool(AddItem, name="add_item"),
-    pydantic_function_tool(GetItems, name="get_items"),
+    pydantic_function_tool(AddItems, name=shopping.add_items.__name__),
+    pydantic_function_tool(GetItems, name=shopping.get_items.__name__),
 ]
 
 
@@ -67,9 +67,9 @@ def main() -> None:
                 name = tool_call.function.name
                 args = json.loads(tool_call.function.arguments)
 
-                if name == "add_item":
-                    result = shopping.add_item(args["item"])
-                elif name == "get_items":
+                if name == shopping.add_items.__name__:
+                    result = shopping.add_items(args["item"])
+                elif name == shopping.get_items.__name__:
                     result = shopping.get_items()
                 else:
                     result = f"unknown tool {name}"

@@ -1,9 +1,9 @@
 shopping_list = []
 
 
-def add_item(item):
-    shopping_list.append(item)
-    return f"added {item}. The list is now {shopping_list}"
+def add_items(items):
+    shopping_list.extend(items)
+    return f"added {items}. The list is now {shopping_list}"
 
 
 def get_items():
