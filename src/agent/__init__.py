@@ -68,7 +68,7 @@ def main() -> None:
                 args = json.loads(tool_call.function.arguments)
 
                 if name == shopping.add_items.__name__:
-                    result = shopping.add_items(args["item"])
+                    result = shopping.add_items(args["items"])
                 elif name == shopping.get_items.__name__:
                     result = shopping.get_items()
                 else:
