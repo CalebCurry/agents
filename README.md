@@ -4,7 +4,7 @@ A small AI agent built step by step with no agent framework: a model, a list of 
 
 ## What's inside
 
-- `src/agent/__init__.py`: the agent
+- `src/agent/main.py`: the agent
   - an OpenAI-compatible client (works with a local model or a hosted one like Claude)
   - tool definitions with `pydantic_function_tool`
   - the chat loop (you type, it answers)
