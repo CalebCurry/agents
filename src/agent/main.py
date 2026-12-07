@@ -29,8 +29,7 @@ client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 
 class SearchRecipes(BaseModel):
-    """search by keyword. words are ANDed. use or between words to match any.
-    We are using websearch_to_tsquery"""
+    """vector search"""
 
     query: str
 
@@ -61,6 +60,8 @@ tools: list[ChatCompletionToolParam] = [
 
 
 def main() -> None:
+    recipes.embed_recipes()
+
     messages: list[ChatCompletionMessageParam] = [
         {
             "role": "system",
