@@ -29,7 +29,8 @@ client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 
 class SearchRecipes(BaseModel):
-    """grep query to search in recipes"""
+    """search by keyword. words are ANDed. use or between words to match any.
+    We are using websearch_to_tsquery"""
 
     query: str
 
@@ -54,7 +55,7 @@ class WriteFile(BaseModel):
 tools: list[ChatCompletionToolParam] = [
     pydantic_function_tool(ReadFile, name=shopping.read_file.__name__),
     pydantic_function_tool(WriteFile, name=shopping.write_file.__name__),
-    pydantic_function_tool(ListRecipes, name=recipes.list_recipes.__name__),
+    # pydantic_function_tool(ListRecipes, name=recipes.list_recipes.__name__),
     pydantic_function_tool(SearchRecipes, name=recipes.search_recipes.__name__),
 ]
 
@@ -112,8 +113,8 @@ def main() -> None:
                     result = shopping.read_file(args["path"])
                 elif name == shopping.write_file.__name__:
                     result = shopping.write_file(args["path"], args["content"])
-                elif name == recipes.list_recipes.__name__:
-                    result = recipes.list_recipes()
+                # elif name == recipes.list_recipes.__name__:
+                #     result = recipes.list_recipes()
                 elif name == recipes.search_recipes.__name__:
                     result = recipes.search_recipes(args["query"])
                 else:

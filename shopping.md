@@ -50,6 +50,31 @@
 - [ ] Smoked paprika (1 tsp)
 - [ ] Sour cream
 
+### Chocolate Mug Cake
+- [ ] Flour (4 tbsp)
+- [ ] Cocoa powder (2 tbsp)
+- [ ] Sugar (3 tbsp more, so 1 cup + 3 tbsp in total with the cookies)
+- [ ] Milk (3 tbsp)
+- [ ] Oil (1 tbsp)
+- [ ] Chocolate chips
+
+## Quick Recipes (20 minutes)
+
+### Lemon Herb Salmon
+- [ ] Salmon fillets (2)
+- [ ] Lemon (1 more, so 2 in total with the garlic butter chicken)
+- [ ] Fresh dill
+- [ ] Asparagus
+- [ ] Olive oil
+
+### Shrimp Fried Rice
+- [ ] Rice (enough for 2 cups cooked, or use leftovers)
+- [ ] Shrimp (1/2 lb)
+- [ ] Eggs (2 more, so 5 in total with the cookies and pancakes)
+- [ ] Frozen peas and carrots
+- [ ] Soy sauce
+- [ ] Green onions
+
 ## Recipes
 
 ### Peanut Butter Cookies
@@ -90,3 +115,17 @@
 1. Soften the onion in a pot.
 2. Add 2 cans black beans, 1 can crushed tomatoes, 2 tbsp chili powder and 1 tsp smoked paprika, then simmer for 30 minutes.
 3. Top with sour cream.
+
+### Chocolate Mug Cake
+1. Mix 4 tbsp flour, 2 tbsp cocoa powder, 3 tbsp sugar, 3 tbsp milk, 1 tbsp oil and a few chocolate chips in a mug.
+2. Microwave for 70 seconds.
+
+### Lemon Herb Salmon
+1. Lay 2 salmon fillets and the asparagus on a sheet pan and drizzle with olive oil.
+2. Top with lemon slices and dill.
+3. Bake at 400°F (200°C) for 12 minutes.
+
+### Shrimp Fried Rice
+1. Scramble 2 eggs and set them aside.
+2. Stir-fry 1/2 lb shrimp until pink.
+3. Add 2 cups cooked rice, the peas and carrots, soy sauce and the eggs. Top with green onions.
