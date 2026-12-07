@@ -6,7 +6,7 @@ from openai import OpenAI, pydantic_function_tool
 from openai.types.chat import ChatCompletionMessageParam, ChatCompletionToolParam
 from pydantic import BaseModel
 
-from agent import shopping
+from agent import recipes, shopping
 
 load_dotenv()
 
@@ -28,6 +28,16 @@ client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 #     """Get items from the shopping list"""
 
 
+class SearchRecipes(BaseModel):
+    """grep query to search in recipes"""
+
+    query: str
+
+
+class ListRecipes(BaseModel):
+    """lists the file path to each recipe"""
+
+
 class ReadFile(BaseModel):
     """Read a text file"""
 
@@ -44,6 +54,8 @@ class WriteFile(BaseModel):
 tools: list[ChatCompletionToolParam] = [
     pydantic_function_tool(ReadFile, name=shopping.read_file.__name__),
     pydantic_function_tool(WriteFile, name=shopping.write_file.__name__),
+    pydantic_function_tool(ListRecipes, name=recipes.list_recipes.__name__),
+    pydantic_function_tool(SearchRecipes, name=recipes.search_recipes.__name__),
 ]
 
 
@@ -51,7 +63,7 @@ def main() -> None:
     messages: list[ChatCompletionMessageParam] = [
         {
             "role": "system",
-            "content": "You are an assistant helping me with my shopping list. We will write it on disk. shopping.md. Always review the list first and append unless told otherwise",
+            "content": "You are an assistant helping me with my shopping list. We will write it on disk. shopping.md. Always review the list first and append unless told otherwise. Find recipes using your tools. Only choose recipes you found",
         }
     ]
 
@@ -62,7 +74,7 @@ def main() -> None:
 
         messages.append({"role": "user", "content": user_input})
 
-        while True:
+        while True:  # growing context
             with client.chat.completions.stream(
                 tools=tools,
                 model=MODEL,
@@ -81,7 +93,7 @@ def main() -> None:
             messages.append(message)  # type: ignore
 
             print()
-            print(stream.get_final_completion().usage)
+            # print(stream.get_final_completion().usage)
 
             # check if tool call
             if not message.tool_calls:
@@ -93,10 +105,17 @@ def main() -> None:
                 name = tool_call.function.name
                 args = json.loads(tool_call.function.arguments)
 
+                # debug line
+                print("tool call:", name, args)
+
                 if name == shopping.read_file.__name__:
                     result = shopping.read_file(args["path"])
                 elif name == shopping.write_file.__name__:
                     result = shopping.write_file(args["path"], args["content"])
+                elif name == recipes.list_recipes.__name__:
+                    result = recipes.list_recipes()
+                elif name == recipes.search_recipes.__name__:
+                    result = recipes.search_recipes(args["query"])
                 else:
                     result = f"unknown tool {name}"
 
