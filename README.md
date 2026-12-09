@@ -1,43 +1,45 @@
-# Build an AI Agent in Python from Scratch
+# Build an Agent Harness from Scratch (starting point)
 
-A small AI agent built step by step with no agent framework: a model, a list of messages, tools, and a loop. It manages a shopping list that it keeps in a Markdown file (`shopping.md`).
+This is the starting point for the harness video. It's the finished agent from the RAG video: a shopping-list agent that can read and write files and find recipes with vector search. In the video we turn it into a real harness: a tool registry, file editing, shell commands with approval, web access and file-based memory.
 
 ## What's inside
 
-- `src/agent/main.py`: the agent
-  - an OpenAI-compatible client (works with a local model or a hosted one like Claude)
-  - tool definitions with `pydantic_function_tool`
-  - the chat loop (you type, it answers)
-  - the agent loop (it keeps calling tools until it has an answer)
-  - streaming output
-- `src/agent/shopping.py`: the tools: `read_file` and `write_file` (plus the earlier in-memory `add_items` and `get_items`)
-- `shopping.md`: an example list the agent wrote
+- `src/agent/main.py`: the agent: tools, the chat loop, the agent loop and streaming (Chat Completions)
+- `src/agent/shopping.py`: `read_file` and `write_file`
+- `src/agent/recipes.py`: `embed()`, `embed_recipes()` and `search_recipes()` (vector search with pgvector)
+- `src/agent/db.sql`: the `recipes` table, indexes and 10 example recipes
+- `src/agent/seed.py`: creates the database and embeds the recipes (`uv run seed`)
+- `compose.yaml`: Postgres with pgvector
+- `recipes/`: the same recipes as Markdown files
 
 ## Setup
 
-You need [uv](https://docs.astral.sh/uv/).
+You need [uv](https://docs.astral.sh/uv/), Docker (or your own Postgres with pgvector) and [llama.cpp](https://github.com/ggml-org/llama.cpp) for the embedding model.
 
 ```bash
-git clone https://github.com/CalebCurry/agents.git
+git clone -b harness-start https://github.com/CalebCurry/agents.git
 cd agents
 uv sync
+cp .env.example .env      # then fill in your chat model
 ```
 
-Create a `.env` file in the project folder. Use one of these blocks:
+Start Postgres (port 5434, so it won't clash with a Postgres you already run):
 
 ```bash
-# local model (llama.cpp / the Llama app)
-BASE_URL=http://localhost:9931/v1
-MODEL=Qwen/Qwen3-4B-GGUF:Q4_K_M
-API_KEY=none
-
-# hosted model (Claude)
-# BASE_URL=https://api.anthropic.com/v1
-# MODEL=claude-opus-5-5
-# API_KEY=your-key-here
+docker compose up -d
 ```
 
-`.env` is in `.gitignore`. Never commit your API key.
+Start the embedding model on its own port:
+
+```bash
+llama-server -hf nomic-ai/nomic-embed-text-v1.5-GGUF:Q8_0 --embeddings --port 9932
+```
+
+Create the table, add the recipes and embed them. It's safe to run again: it only adds what's missing.
+
+```bash
+uv run seed
+```
 
 ## Run
 
@@ -46,21 +48,7 @@ uv run agent
 ```
 
 ```txt
-You: add eggs, milk and 2 avocados
-I added eggs, milk, and 2 avocados to your list.
-You: put the produce in its own section
-...
-You: exit
+You: plan a quick chicken dinner and add what I need to my list
 ```
 
-Then open `shopping.md` to see what the agent wrote.
-
-## How it works
-
-1. Your message is added to `messages`, the whole conversation so far. The model remembers nothing between calls, so we send the full list every time.
-2. We call the model with the messages and the tool definitions.
-3. If the reply has no tool calls, it's the answer: print it and wait for your next message.
-4. If it asks for tools, we run each one, add each result as a `tool` message, and call the model again.
-5. Repeat until the model answers without asking for tools. That's the agent loop.
-
-The model never runs anything itself. It only asks; your code does the work.
+`.env` is in `.gitignore`. Never commit your API key.
