@@ -1,11 +1,12 @@
-# Build an AI Agent Harness in Python from Scratch (starting point)
+# Build an AI Agent Harness in Python from Scratch
 
-This is the starting point for the harness video: the small agent from the earlier videos. It manages a shopping list in `shopping.md` with two tools, `read_file` and `write_file`. In the video we turn it into a real agent harness: a tool registry, file editing, shell commands with approval, web access and memory with plain files.
+An AI agent harness in Python, built from scratch: a tool registry, file reading and editing, shell commands with user approval, web access and memory with plain files.
 
 ## What's inside
 
-- `src/agent/main.py`: the agent: tools, the chat loop, the agent loop and streaming (Chat Completions)
-- `src/agent/shopping.py`: the tools, `read_file` and `write_file`
+- `src/agent/main.py`: the agent: the chat loop, the agent loop and streaming (Chat Completions). The system prompt is `BASE_PROMPT` plus the contents of `AGENTS.md`
+- `src/agent/tools.py`: the tool registry (`TOOLS`) with `run_command`, `read_file` and `write_file`, plus user approval for every tool except `read_file`
+- `AGENTS.md`: instructions and code conventions that get added to the agent's system prompt
 - `shopping.md`: an example list the agent wrote
 
 ## Setup

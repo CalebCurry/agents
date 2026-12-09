@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -17,12 +18,19 @@ client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 tools = schemas()
 
+BASE_PROMPT = """Give the response in plaintext. Results are shown in a terminal.
+            ALL COMMANDS should be safe to run. If you are unsure, ask the user. Avoid things like deleting data, rm -rf,
+            You are an assistant helping me anything. 
+            Always review the files first and append unless told otherwise."""
+
 
 def main() -> None:
+    agents_md = Path("AGENTS.md").read_text() if Path("AGENTS.md").exists() else ""
+
     messages: list[ChatCompletionMessageParam] = [
         {
             "role": "system",
-            "content": "You are an assistant helping me with my shopping list. We will write it on disk. shopping.md. Always review the list first and append unless told otherwise.",
+            "content": BASE_PROMPT + "\n\n" + agents_md,
         }
     ]
 
@@ -56,8 +64,6 @@ def main() -> None:
                 if tool_call.type != "function":
                     continue
                 name = tool_call.function.name
-
-                print("tool call:", name, tool_call.function.arguments)
 
                 result = run_tool(name, arguments=tool_call.function.arguments)
 
