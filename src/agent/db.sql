@@ -12,6 +12,15 @@ ALTER TABLE recipes add column embedding vector(768);
 CREATE INDEX ON recipes USING hnsw (embedding vector_cosine_ops);
 
 
+-- to update vectors 
+-- find any recipes with updated timestamp newer
+-- than the last embedding timestamp
+
+-- clear embeddings whenever we change data
+
+-- or trigger the update immediately
+
+
 
 -- insert into recipes (name, body) values
 --   ('banana-oat-pancakes.md', '# Banana Oat Pancakes
