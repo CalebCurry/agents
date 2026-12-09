@@ -1,12 +1,10 @@
-import json
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI, pydantic_function_tool
-from openai.types.chat import ChatCompletionMessageParam, ChatCompletionToolParam
-from pydantic import BaseModel
+from openai import OpenAI
+from openai.types.chat import ChatCompletionMessageParam
 
-from agent import shopping
+from agent.tools import run_tool, schemas
 
 load_dotenv()
 
@@ -17,24 +15,7 @@ API_KEY = os.environ["API_KEY"]
 
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
-
-class ReadFile(BaseModel):
-    """Read a text file"""
-
-    path: str
-
-
-class WriteFile(BaseModel):
-    """Writes (replaces) a text file"""
-
-    path: str
-    content: str
-
-
-tools: list[ChatCompletionToolParam] = [
-    pydantic_function_tool(ReadFile, name=shopping.read_file.__name__),
-    pydantic_function_tool(WriteFile, name=shopping.write_file.__name__),
-]
+tools = schemas()
 
 
 def main() -> None:
@@ -75,16 +56,10 @@ def main() -> None:
                 if tool_call.type != "function":
                     continue
                 name = tool_call.function.name
-                args = json.loads(tool_call.function.arguments)
 
-                print("tool call:", name, args)
+                print("tool call:", name, tool_call.function.arguments)
 
-                if name == shopping.read_file.__name__:
-                    result = shopping.read_file(args["path"])
-                elif name == shopping.write_file.__name__:
-                    result = shopping.write_file(args["path"], args["content"])
-                else:
-                    result = f"unknown tool {name}"
+                result = run_tool(name, arguments=tool_call.function.arguments)
 
                 messages.append(
                     {
