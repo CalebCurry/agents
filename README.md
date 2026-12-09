@@ -1,66 +1,11 @@
-# Build an AI Agent in Python from Scratch
+# AI Agents in Python from Scratch
 
-A small AI agent built step by step with no agent framework: a model, a list of messages, tools, and a loop. It manages a shopping list that it keeps in a Markdown file (`shopping.md`).
+Code for my videos on building AI agents in Python with no agent framework. Each folder is its own project with its own `pyproject.toml`, so `cd` into one and run `uv sync`.
 
-## What's inside
+| Folder | Video | What it is |
+| --- | --- | --- |
+| [`agent-from-scratch`](agent-from-scratch) | Build an AI Agent in Python from Scratch | A shopping-list agent: the model, messages, tools and the agent loop. |
+| [`rag`](rag) | RAG in Python from Scratch | The agent finds recipes with file search, then Postgres full-text search, then vector search with pgvector. |
+| [`rag-openai-responses`](rag-openai-responses) | (same as `rag`) | The finished RAG project translated one to one from Chat Completions to OpenAI's Responses API. |
 
-- `src/agent/__init__.py`: the agent
-  - an OpenAI-compatible client (works with a local model or a hosted one like Claude)
-  - tool definitions with `pydantic_function_tool`
-  - the chat loop (you type, it answers)
-  - the agent loop (it keeps calling tools until it has an answer)
-  - streaming output
-- `src/agent/shopping.py`: the tools: `read_file` and `write_file` (plus the earlier in-memory `add_items` and `get_items`)
-- `shopping.md`: an example list the agent wrote
-
-## Setup
-
-You need [uv](https://docs.astral.sh/uv/).
-
-```bash
-git clone https://github.com/CalebCurry/agents.git
-cd agents
-uv sync
-```
-
-Create a `.env` file in the project folder. Use one of these blocks:
-
-```bash
-# local model (llama.cpp / the Llama app)
-BASE_URL=http://localhost:9931/v1
-MODEL=Qwen/Qwen3-4B-GGUF:Q4_K_M
-API_KEY=none
-
-# hosted model (Claude)
-# BASE_URL=https://api.anthropic.com/v1
-# MODEL=claude-opus-5-5
-# API_KEY=your-key-here
-```
-
-`.env` is in `.gitignore`. Never commit your API key.
-
-## Run
-
-```bash
-uv run agent
-```
-
-```txt
-You: add eggs, milk and 2 avocados
-I added eggs, milk, and 2 avocados to your list.
-You: put the produce in its own section
-...
-You: exit
-```
-
-Then open `shopping.md` to see what the agent wrote.
-
-## How it works
-
-1. Your message is added to `messages`, the whole conversation so far. The model remembers nothing between calls, so we send the full list every time.
-2. We call the model with the messages and the tool definitions.
-3. If the reply has no tool calls, it's the answer: print it and wait for your next message.
-4. If it asks for tools, we run each one, add each result as a `tool` message, and call the model again.
-5. Repeat until the model answers without asking for tools. That's the agent loop.
-
-The model never runs anything itself. It only asks; your code does the work.
+Branches `rag-start` and `rag-done` are the starting point and the finished state of the RAG video.
