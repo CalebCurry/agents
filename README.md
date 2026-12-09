@@ -1,45 +1,31 @@
-# Build an Agent Harness from Scratch (starting point)
+# Build an AI Agent Harness in Python from Scratch (starting point)
 
-This is the starting point for the harness video. It's the finished agent from the RAG video: a shopping-list agent that can read and write files and find recipes with vector search. In the video we turn it into a real harness: a tool registry, file editing, shell commands with approval, web access and file-based memory.
+This is the starting point for the harness video: the small agent from the earlier videos. It manages a shopping list in `shopping.md` with two tools, `read_file` and `write_file`. In the video we turn it into a real agent harness: a tool registry, file editing, shell commands with approval, web access and memory with plain files.
 
 ## What's inside
 
 - `src/agent/main.py`: the agent: tools, the chat loop, the agent loop and streaming (Chat Completions)
-- `src/agent/shopping.py`: `read_file` and `write_file`
-- `src/agent/recipes.py`: `embed()`, `embed_recipes()` and `search_recipes()` (vector search with pgvector)
-- `src/agent/db.sql`: the `recipes` table, indexes and 10 example recipes
-- `src/agent/seed.py`: creates the database and embeds the recipes (`uv run seed`)
-- `compose.yaml`: Postgres with pgvector
-- `recipes/`: the same recipes as Markdown files
+- `src/agent/shopping.py`: the tools, `read_file` and `write_file`
+- `shopping.md`: an example list the agent wrote
 
 ## Setup
 
-You need [uv](https://docs.astral.sh/uv/), Docker (or your own Postgres with pgvector) and [llama.cpp](https://github.com/ggml-org/llama.cpp) for the embedding model.
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone -b harness-start https://github.com/CalebCurry/agents.git
 cd agents
 uv sync
-cp .env.example .env      # then fill in your chat model
+cp .env.example .env
 ```
 
-Start Postgres (port 5434, so it won't clash with a Postgres you already run):
+Then edit `.env` for your model. The default is a local model served by llama.cpp:
 
 ```bash
-docker compose up -d
+llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --port 9931
 ```
 
-Start the embedding model on its own port:
-
-```bash
-llama-server -hf nomic-ai/nomic-embed-text-v1.5-GGUF:Q8_0 --embeddings --port 9932
-```
-
-Create the table, add the recipes and embed them. It's safe to run again: it only adds what's missing.
-
-```bash
-uv run seed
-```
+Or use the Claude block in `.env.example` with your API key. `.env` is in `.gitignore`. Never commit your API key.
 
 ## Run
 
@@ -48,7 +34,19 @@ uv run agent
 ```
 
 ```txt
-You: plan a quick chicken dinner and add what I need to my list
+You: add eggs, milk and 2 avocados
 ```
 
-`.env` is in `.gitignore`. Never commit your API key.
+## Optional: a database for the agent to use
+
+Later in the video the agent works with a Postgres database through its shell tool. If you want to follow along, start one with Docker:
+
+```bash
+docker run -d --name recipes-db -e POSTGRES_PASSWORD=postgres -p 5434:5432 pgvector/pgvector:pg19
+```
+
+The agent runs SQL with `docker exec`, so you don't need `psql` installed:
+
+```bash
+docker exec -i recipes-db psql -U postgres -c "SELECT 5 + 5;"
+```
