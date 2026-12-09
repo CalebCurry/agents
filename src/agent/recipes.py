@@ -55,6 +55,15 @@ def search_recipes(query):
         )
 
 
+def update_recipe(id, body):
+    vector = str(embed(body))
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute(
+            "UPDATE recipes SET body = %s, embedding = %s WHERE id = %s",
+            (body, vector, id),
+        )
+
+
 # print("search:", search_recipes("something quick with poultry"))
 
 # def search_recipes(query):
