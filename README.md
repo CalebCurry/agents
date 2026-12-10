@@ -5,7 +5,9 @@ An AI agent harness in Python, built from scratch: a tool registry, file reading
 ## What's inside
 
 - `src/agent/main.py`: the agent: the chat loop, the agent loop and streaming (Chat Completions). The system prompt is `BASE_PROMPT` plus the contents of `AGENTS.md`
-- `src/agent/tools.py`: the tool registry (`TOOLS`) with `run_command`, `read_file` and `write_file`, plus user approval for every tool except `read_file`
+- `src/agent/tools.py`: the tool registry (`TOOLS`) with `run_command`, `read_file` and `write_file`, plus user approval for every tool except `read_file`. It also loads MCP servers from `.mcp.json` and adds their tools
+- `src/agent/web.py`: an example web UI for the same harness: pick a folder, chat, and approve tool calls in the browser
+- `.mcp.json`: the MCP servers to connect to (same format as Claude Code). Values like `${COURSE_CATALYST_KEY}` come from `.env`
 - `AGENTS.md`: instructions and code conventions that get added to the agent's system prompt
 - `shopping.md`: an example list the agent wrote
 
@@ -31,12 +33,33 @@ Or use the Claude block in `.env.example` with your API key. `.env` is in `.giti
 ## Run
 
 ```bash
-uv run agent
+uv run curry
 ```
 
 ```txt
 You: add eggs, milk and 2 avocados
 ```
+
+To run it from any folder as `curry`, install it as a tool (run this again after any `uv add`, so the installed copy gets the new packages):
+
+```bash
+uv tool install --editable . --force
+cd ~/some/project
+curry            # new chat
+curry --resume   # continue the chat saved in .curry/session.json
+```
+
+The agent works in the folder you start it from: it reads that folder's `AGENTS.md` and `.mcp.json`.
+
+## Example web UI
+
+A browser version of the same harness: the same tools, MCP servers and approval rules, with replies rendered as Markdown and each tool call shown as a step you can expand.
+
+```bash
+uv run python -m agent.web
+```
+
+It opens http://127.0.0.1:8765/. Pick a folder on the left (double-click opens it), tick "Resume the saved session" to continue that folder's `.curry/session.json`, then chat. Commands, file writes and MCP calls wait for you to click Allow or Deny (or press Y / N). Esc stops a turn. It only listens on 127.0.0.1. Stop it with Ctrl+C.
 
 ## Optional: a database for the agent to use
 
