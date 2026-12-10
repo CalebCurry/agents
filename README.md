@@ -8,4 +8,17 @@ Code for my videos on building AI agents in Python with no agent framework. Each
 | [`rag`](rag) | RAG in Python from Scratch | The agent finds recipes with file search, then Postgres full-text search, then vector search with pgvector. |
 | [`rag-openai-responses`](rag-openai-responses) | (same as `rag`) | The finished RAG project translated one to one from Chat Completions to OpenAI's Responses API. |
 
-Branches `rag-start` and `rag-done` are the starting point and the finished state of the RAG video.
+## Branches
+
+`main` has every finished project in its own folder. The other branches hold one video's project at the repo root, so you can clone the starting point and build along:
+
+| Branch | Video | What it is |
+| --- | --- | --- |
+| `rag-start` | RAG in Python from Scratch | Starting point: the shopping-list agent plus recipes to search. |
+| `rag-done` | RAG in Python from Scratch | Finished: file search, Postgres full-text search and pgvector vector search. |
+| `harness-start` | Build an AI Agent Harness in Python from Scratch | Starting point: a small runnable agent with minimal dependencies. |
+| `harness-done` | Build an AI Agent Harness in Python from Scratch | Finished: the `curry` harness with tools, approval, AGENTS.md, saved sessions, MCP, and an example web UI. |
+
+```bash
+git clone -b harness-start https://github.com/CalebCurry/agents.git
+```
