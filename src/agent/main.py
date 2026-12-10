@@ -1,4 +1,6 @@
+import json
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,16 +25,27 @@ BASE_PROMPT = """Give the response in plaintext. Results are shown in a terminal
             You are an assistant helping me anything. 
             Always review the files first and append unless told otherwise."""
 
+SESSION = Path(".curry/session.json")
+
+
+def save(messages):
+    print("~~~Saving session~~~")
+    SESSION.parent.mkdir(exist_ok=True)
+    SESSION.write_text(json.dumps(messages))
+
 
 def main() -> None:
     agents_md = Path("AGENTS.md").read_text() if Path("AGENTS.md").exists() else ""
+    system: ChatCompletionMessageParam = {
+        "role": "system",
+        "content": BASE_PROMPT + "\n\n" + agents_md,
+    }
+    messages: list[ChatCompletionMessageParam] = [system]
 
-    messages: list[ChatCompletionMessageParam] = [
-        {
-            "role": "system",
-            "content": BASE_PROMPT + "\n\n" + agents_md,
-        }
-    ]
+    if "--resume" in sys.argv and SESSION.exists():
+        messages = json.loads(SESSION.read_text())
+        messages[0] = system
+        print("resuming session...")
 
     while True:
         user_input = input("You: ")
@@ -53,7 +66,7 @@ def main() -> None:
                         print(event.delta, end="", flush=True)
 
             message = stream.get_final_completion().choices[0].message
-            messages.append(message)  # type: ignore
+            messages.append(message.model_dump(exclude_none=True))  # type: ignore
             print()
 
             # no tool calls means this is the answer
@@ -74,3 +87,6 @@ def main() -> None:
                         "content": result,
                     }
                 )
+            save(messages)
+
+        save(messages)
