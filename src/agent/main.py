@@ -20,10 +20,9 @@ client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
 
 tools = schemas()
 
-BASE_PROMPT = """Give the response in plaintext. Results are shown in a terminal.
-            ALL COMMANDS should be safe to run. If you are unsure, ask the user. Avoid things like deleting data, rm -rf,
-            You are an assistant helping me anything. 
-            Always review the files first and append unless told otherwise."""
+BASE_PROMPT = """You are an assistant helping me with anything. Results are shown in a terminal, so reply in plain text.
+All commands should be safe to run. If you are unsure, ask the user. Never delete data (rm -rf etc).
+Read files before changing them."""
 
 SESSION = Path(".curry/session.json")
 

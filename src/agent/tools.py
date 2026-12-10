@@ -12,11 +12,7 @@ from pydantic import BaseModel
 
 
 class RunCommand(BaseModel):
-    """Run an arbitrary shell command.
-    Start the web server in the background exactly like this,
-    then check it responds:
-    (cd web && python3 -m http.server 8000) > server.log 2>&1 &
-    This was an example, but refer to the project settings file for specific commands"""
+    """Run a shell command. Start servers in the background: (cd dir && command) > log 2>&1 &"""
 
     command: str
 
@@ -144,9 +140,7 @@ def run_tool(name, arguments):
         )
 
         texts = [c.text for c in result.content if c.type == "text"]
-        print("!!! texts:", texts)
         return "\n".join(texts)
 
     _, function = TOOLS[name]
-    print(name)
     return function(**json.loads(arguments))
