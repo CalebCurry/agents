@@ -7,6 +7,7 @@ Code for my videos on building AI agents in Python with no agent framework. Each
 | [`agent-from-scratch`](agent-from-scratch) | Build an AI Agent in Python from Scratch | A shopping-list agent: the model, messages, tools and the agent loop. |
 | [`rag`](rag) | RAG in Python from Scratch | The agent finds recipes with file search, then Postgres full-text search, then vector search with pgvector. |
 | [`rag-openai-responses`](rag-openai-responses) | (same as `rag`) | The finished RAG project translated one to one from Chat Completions to OpenAI's Responses API. |
+| [`harness`](harness) | Build an AI Agent Harness in Python from Scratch | The `curry` harness: tools, approval, AGENTS.md, saved sessions, MCP, and an example web UI. |
 
 ## Branches
 

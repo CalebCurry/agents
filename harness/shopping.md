@@ -1,0 +1,10 @@
+- chicken
+- egg noodles
+- onion
+- garlic
+- carrots
+- celery
+- thyme
+- salt
+- pepper
+- chicken broth or water

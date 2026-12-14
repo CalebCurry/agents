@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "coursecatalyst": {
+            "url": "https://app.coursecatalyst.com/api/v1/mcp",
+            "headers": { "Authorization": "Bearer ${COURSE_CATALYST_KEY}" }
+        }
+    }
+}
