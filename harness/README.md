@@ -5,7 +5,7 @@ An AI agent harness in Python, built from scratch: a tool registry, file reading
 ## What's inside
 
 - `src/agent/main.py`: the agent: the chat loop, the agent loop and streaming (Chat Completions). The system prompt is `BASE_PROMPT` plus the contents of `AGENTS.md`
-- `src/agent/tools.py`: the tool registry (`TOOLS`) with `run_command`, `read_file` and `write_file`, plus user approval for every tool except `read_file`. It also loads MCP servers from `.mcp.json` and adds their tools
+- `src/agent/tools.py`: the tool registry (`TOOLS`) with `run_command`, `read_file`, `write_file` and `edit_file`, plus user approval for every tool except `read_file`. It also loads MCP servers from `.mcp.json` and adds their tools
 - `src/agent/web.py`: an example web UI for the same harness: pick a folder, chat, and approve tool calls in the browser
 - `.mcp.json`: the MCP servers to connect to (same format as Claude Code). Values like `${COURSE_CATALYST_KEY}` come from `.env`
 - `AGENTS.md`: instructions and code conventions that get added to the agent's system prompt
@@ -50,6 +50,12 @@ curry --resume   # continue the chat saved in .curry/session.json
 ```
 
 The agent works in the folder you start it from: it reads that folder's `AGENTS.md` and `.mcp.json`.
+
+### Editing files
+
+`edit_file(path, old_text, new_text)` replaces one exact literal match in an existing UTF-8 file and prints a unified diff after the edit. Include enough surrounding text to make `old_text` unique. Empty, missing or repeated matches leave the file unchanged. Matching does not normalize case, whitespace or line endings, and untouched content keeps its original newlines. Use an empty `new_text` to delete text.
+
+Edits require the same approval as file writes and shell commands. Only `read_file` skips approval.
 
 ## Example web UI
 

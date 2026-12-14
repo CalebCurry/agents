@@ -46,6 +46,26 @@ def test_edit_file_exact_replacements(tmp_path, original, old_text, new_text, ex
 
 
 @pytest.mark.parametrize(
+    ("original", "old_text", "new_text", "expected"),
+    [
+        (b"milk\r\nrice\r\n", "milk", "oats", b"oats\r\nrice\r\n"),
+        (b"milk\r\nrice\nend", "milk\r\n", "oats\r\n", b"oats\r\nrice\nend"),
+    ],
+    ids=["crlf", "mixed-newlines"],
+)
+def test_edit_file_preserves_unaffected_newline_bytes(
+    tmp_path, original, old_text, new_text, expected
+):
+    file = tmp_path / "text.txt"
+    file.write_bytes(original)
+
+    result = tools.edit_file(str(file), old_text, new_text)
+
+    assert file.read_bytes() == expected
+    assert isinstance(result, str) and result
+
+
+@pytest.mark.parametrize(
     ("original", "old_text", "new_text"),
     [
         (b"milk\r\nrice\r\n", "bread", "oats"),
@@ -55,8 +75,13 @@ def test_edit_file_exact_replacements(tmp_path, original, old_text, new_text, ex
         (b"milk\r\n", "", "oats"),
         (b"", "", "oats"),
         (b"milk milk\r\n", "milk", "milk"),
+        (b"aaa\r\n", "aa", "new"),
+        (b"milk\r\n", "milk\n", "oats\n"),
     ],
-    ids=["missing", "multiple", "case", "whitespace", "empty-old", "empty-file", "ambiguous-no-op"],
+    ids=[
+        "missing", "multiple", "case", "whitespace", "empty-old", "empty-file",
+        "ambiguous-no-op", "overlapping", "literal-newlines",
+    ],
 )
 def test_edit_file_rejects_invalid_match_without_changing_bytes(
     tmp_path, capsys, original, old_text, new_text
@@ -91,6 +116,18 @@ def test_edit_file_unique_identical_replacement_keeps_content(tmp_path):
 
     assert file.read_bytes() == b"milk\n"
     assert isinstance(result, str) and result
+
+
+def test_edit_file_diff_shows_a_newline_only_change(tmp_path, capsys):
+    file = tmp_path / "text.txt"
+    file.write_bytes(b"milk")
+
+    result = tools.edit_file(str(file), "milk", "milk\n")
+
+    assert file.read_bytes() == b"milk\n"
+    assert isinstance(result, str) and result
+    output = capsys.readouterr().out
+    assert "-milk\n\\ No newline at end of file\n+milk\n" in output
 
 
 def test_edit_file_is_registered_with_required_arguments(monkeypatch):

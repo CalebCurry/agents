@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import subprocess
+from difflib import unified_diff
 from pathlib import Path
 
 import httpx2
@@ -30,6 +31,14 @@ class WriteFile(BaseModel):
     content: str
 
 
+class EditFile(BaseModel):
+    """Replace old_text with new_text in a UTF-8 file only if old_text matches exactly once."""
+
+    path: str
+    old_text: str
+    new_text: str
+
+
 def run_command(command):
     result = subprocess.run(
         command, shell=True, capture_output=True, text=True, timeout=120, check=False
@@ -50,11 +59,46 @@ def read_file(path):
     return file.read_text()
 
 
+def edit_file(path, old_text, new_text):
+    if not old_text:
+        return "old_text must not be empty"
+
+    file = Path(path)
+    try:
+        # newline translation would change literal matches and unrelated content
+        content = file.read_text(encoding="utf-8", newline="")
+        match = content.find(old_text)
+        if match == -1:
+            return f"old_text was not found in {path}"
+        if content.find(old_text, match + 1) != -1:
+            return f"old_text matches more than once in {path}; include more context"
+        if old_text == new_text:
+            return f"no changes needed in {path}"
+        updated = content.replace(old_text, new_text, 1)
+        file.write_text(updated, encoding="utf-8", newline="")
+    except FileNotFoundError:
+        return f"{path} does not exist"
+    except (OSError, UnicodeError) as error:
+        return f"could not edit {path}: {error}"
+
+    for line in unified_diff(
+        content.splitlines(keepends=True),
+        updated.splitlines(keepends=True),
+        fromfile=str(file),
+        tofile=str(file),
+    ):
+        print(line, end="")
+        if not line.endswith("\n"):
+            print("\n\\ No newline at end of file")
+    return f"edited {path}"
+
+
 # for the agent loop
 TOOLS = {
     "run_command": (RunCommand, run_command),
     "read_file": (ReadFile, read_file),
     "write_file": (WriteFile, write_file),
+    "edit_file": (EditFile, edit_file),
 }
 
 MCP_CONFIG = Path(".mcp.json")
