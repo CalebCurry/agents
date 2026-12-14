@@ -53,9 +53,19 @@ The agent works in the folder you start it from: it reads that folder's `AGENTS.
 
 ### Editing files
 
-`edit_file(path, old_text, new_text)` replaces one exact literal match in an existing UTF-8 file and prints a unified diff after the edit. Include enough surrounding text to make `old_text` unique. Empty, missing or repeated matches leave the file unchanged. Matching does not normalize case, whitespace or line endings, and untouched content keeps its original newlines. Use an empty `new_text` to delete text.
+`edit_file(path, old_text, new_text)` replaces one exact literal match in an existing UTF-8 file and prints and returns a unified diff after the edit. Include enough surrounding text to make `old_text` unique. Empty, missing or repeated matches leave the file unchanged, as does replacement text that cannot be UTF-8 encoded. Matching does not normalize case, whitespace or line endings, and untouched content keeps its original newlines. Use an empty `new_text` to delete text.
 
 Edits require the same approval as file writes and shell commands. Only `read_file` skips approval.
+
+## Tests
+
+From this folder, run:
+
+```bash
+uv run --with pytest pytest -q tests/test_tools.py
+```
+
+This supplies pytest for the test command without adding it to the agent's runtime dependencies.
 
 ## Example web UI
 

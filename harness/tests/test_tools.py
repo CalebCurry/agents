@@ -14,6 +14,7 @@ def test_edit_file_replaces_unique_text_and_prints_unified_diff(tmp_path, capsys
     assert file.read_text() == "Shopping list\n- oat milk\n- rice\n"
     assert isinstance(result, str) and result
     output = capsys.readouterr().out
+    assert result == f"edited {file}\n{output}"
     lines = output.splitlines()
     assert any(line.startswith("--- ") for line in lines)
     assert any(line.startswith("+++ ") for line in lines)
@@ -130,6 +131,50 @@ def test_edit_file_diff_shows_a_newline_only_change(tmp_path, capsys):
     assert "-milk\n\\ No newline at end of file\n+milk\n" in output
 
 
+def test_edit_file_unencodable_replacement_preserves_original_bytes(tmp_path, capsys):
+    file = tmp_path / "text.txt"
+    original = b"Shopping list\r\n- milk\r\n"
+    file.write_bytes(original)
+
+    result = tools.edit_file(str(file), "- milk", json.loads(r'"- milk \ud83d"'))
+
+    assert "could not edit" in result
+    assert file.read_bytes() == original
+    assert "@@ " not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "separator",
+    ["\f", "\v", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"],
+)
+def test_edit_file_diff_only_splits_lf_lines(tmp_path, capsys, separator):
+    file = tmp_path / "text.txt"
+    file.write_bytes(f"a{separator}b\nc\n".encode("utf-8"))
+
+    result = tools.edit_file(str(file), "c", "d")
+
+    assert file.read_bytes() == f"a{separator}b\nd\n".encode("utf-8")
+    output = capsys.readouterr().out
+    assert f"@@ -1,2 +1,2 @@\n a{separator}b\n-c\n+d\n" in output
+    assert "\\ No newline at end of file" not in output
+    assert output in result
+
+
+def test_edit_file_diff_with_only_cr_has_one_line_per_side(tmp_path, capsys):
+    file = tmp_path / "text.txt"
+    file.write_bytes(b"a\rb\rc\r")
+
+    result = tools.edit_file(str(file), "c", "d")
+
+    assert file.read_bytes() == b"a\rb\rd\r"
+    output = capsys.readouterr().out
+    assert "@@ -1 +1 @@\n" in output
+    assert "-a\rb\rc\r\n\\ No newline at end of file\n" in output
+    assert "+a\rb\rd\r\n\\ No newline at end of file\n" in output
+    assert output.count("\\ No newline at end of file") == 2
+    assert output in result
+
+
 def test_edit_file_is_registered_with_required_arguments(monkeypatch):
     monkeypatch.setattr(tools, "MCP_SERVERS", {})
 
@@ -174,6 +219,8 @@ def test_run_tool_approved_edit_replaces_text(tmp_path, monkeypatch, capsys, ans
 
     assert file.read_text() == "new\n"
     assert isinstance(result, str) and result
+    assert f"--- {file}\n+++ {file}\n" in result
+    assert "-old\n+new\n" in result
     assert "@@ " in capsys.readouterr().out
 
 

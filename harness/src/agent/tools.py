@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 from difflib import unified_diff
+from io import StringIO
 from pathlib import Path
 
 import httpx2
@@ -75,22 +76,25 @@ def edit_file(path, old_text, new_text):
         if old_text == new_text:
             return f"no changes needed in {path}"
         updated = content.replace(old_text, new_text, 1)
-        file.write_text(updated, encoding="utf-8", newline="")
+        # encode before opening the file so invalid text cannot truncate it
+        file.write_bytes(updated.encode("utf-8"))
     except FileNotFoundError:
         return f"{path} does not exist"
     except (OSError, UnicodeError) as error:
         return f"could not edit {path}: {error}"
 
-    for line in unified_diff(
-        content.splitlines(keepends=True),
-        updated.splitlines(keepends=True),
+    lines = unified_diff(
+        StringIO(content, newline="\n").readlines(),
+        StringIO(updated, newline="\n").readlines(),
         fromfile=str(file),
         tofile=str(file),
-    ):
-        print(line, end="")
-        if not line.endswith("\n"):
-            print("\n\\ No newline at end of file")
-    return f"edited {path}"
+    )
+    diff = "".join(
+        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+        for line in lines
+    )
+    print(diff, end="")
+    return f"edited {path}\n{diff}"
 
 
 # for the agent loop
